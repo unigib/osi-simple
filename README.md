@@ -67,20 +67,19 @@ available, use the ZIP method below or ask school IT.
 
 ## Students: send a message
 
-1. Open `osi_sender.py` in a text editor. Replace `YOUR_SERVER_PUBLIC_IP`
-   inside the quotes with the address or hostname provided by your lecturer.
-   Leave the quotes in place. If the lecturer specifies another port, change
-   `SERVER_PORT` as well.
-2. Save the file and, in PowerShell in the same folder, run:
+1. In PowerShell in the folder containing the files, run:
 
    ```powershell
-   py osi_sender.py
+   py osi_sender.py --host YOUR_SERVER_PUBLIC_IP --port 9001
    ```
 
-   If you used `python --version` above, run `python osi_sender.py` instead.
-3. Enter a name or classroom alias and a short message when prompted. Avoid
+   Replace `YOUR_SERVER_PUBLIC_IP` and `9001` with the server address and port
+   provided by your lecturer. If you used `python --version` above, run
+   `python` instead of `py`. The port defaults to 9000 if `--port` is omitted.
+   Alternatively, you can set `SERVER_IP` and `SERVER_PORT` in the file.
+2. Enter a name or classroom alias and a short message when prompted. Avoid
    sensitive information: the message is sent without encryption.
-4. Observe the formatted application data, UTF-8 bytes, connection messages and
+3. Observe the formatted application data, UTF-8 bytes, connection messages and
    server reply. Compare them with what the lecturer sees on the listener.
 
 Run the sender again to send another message. It opens a new connection each
@@ -92,21 +91,30 @@ time.
    `python3 --version`.
 2. Copy or clone the exercise files onto the server using your approved method.
    In a terminal, change to the directory containing `osi_listener.py`.
-3. Allow inbound **TCP port 9000** in the cloud security group and any server
-   firewall. Where possible, restrict access to the school's public IP addresses.
-   Check school policy before exposing the service. If changing `PORT` in the
-   listener, also update the firewall rules and tell students the new port.
-4. Start the listener:
+3. Choose an available TCP port, for example 9001, and start the listener:
 
    ```sh
-   python3 osi_listener.py
+   python3 osi_listener.py --port 9001
    ```
 
-   `0.0.0.0:9000` means the listener is bound to all local IPv4 interfaces;
-   it is not the address students should enter. Give them the server's public
-   IPv4 address or an IPv4-resolving hostname and the port. Leave the listener
-   running while students connect; press **Ctrl+C** to stop it.
-5. Share the listener output with the class, subject to school privacy policy.
+   If `--port` is omitted, the listener uses 9000. If the port is already in
+   use, choose another or investigate with `sudo ss -ltnp 'sport = :9000'`
+   (replace 9000 with the conflicting port). Stop another process only if you
+   own it and it is safe to do so.
+4. On AWS EC2, ensure the instance has a public IPv4 address (or an Elastic IP)
+   and is in a subnet with a route to an internet gateway. In the instance's
+   security group, add an inbound **Custom TCP** rule for the chosen port;
+   restrict the source to the school's public IP address or range where possible.
+   Also allow the port in the instance's OS firewall and check any custom network
+   ACLs permit the traffic and return traffic. Check school policy before
+   exposing the service.
+5. `0.0.0.0` means the listener is bound to all local IPv4 interfaces; it is
+   not the address students should enter. AWS maps the public IPv4 address to
+   the instance's private address, so do not bind the listener to the public
+   address. Give students the instance's public IPv4 address or public DNS name
+   and the chosen port. Leave the listener running while students connect;
+   press **Ctrl+C** to stop it.
+6. Share the listener output with the class, subject to school privacy policy.
    It displays the client address, source port, received bytes and message.
    Cloud NAT or proxies may affect the address shown.
 
@@ -151,6 +159,9 @@ Questions to discuss:
   IT. Git is not needed for the ZIP method.
 - **Connection timed out:** Check the address, port, cloud and server firewall
   rules, and whether the school network allows outbound TCP on that port.
+- **Address already in use:** Another process is using the listener's port.
+  Choose a free port with `--port`, update the firewall rules and tell students
+  to use that same port.
 - **Connection refused:** Check that the listener is running and that the
   sender uses the correct address and port.
 - **Other error:** Read the displayed error, check the address and network

@@ -1,3 +1,5 @@
+import argparse
+import errno
 import socket
 import threading
 from datetime import datetime
@@ -5,13 +7,13 @@ from datetime import datetime
 HOST = '0.0.0.0'  # Listen on all interfaces (Layer 3)
 PORT = 9000       # Arbitrary non-privileged port (Layer 4)
 
-def handle_client(conn, addr):
+def handle_client(conn, addr, port=PORT):
     client_ip, client_port = addr
     timestamp = datetime.now().strftime("%H:%M:%S")
     
     print(f"\n[{timestamp}] --- NEW CONNECTION ESTABLISHED ---")
     print(f"  [Layer 3 - Network]   Source IP:   {client_ip}")
-    print(f"  [Layer 4 - Transport] Source Port: {client_port} -> Dest Port: {PORT} (TCP)")
+    print(f"  [Layer 4 - Transport] Source Port: {client_port} -> Dest Port: {port} (TCP)")
 
     try:
         # Receive raw bytes (Layers 1 & 2 physical/frame delivery abstracted by OS)
@@ -46,19 +48,35 @@ def handle_client(conn, addr):
         conn.close()
         print(f"[{timestamp}] --- SESSION CLOSED (Layer 5 teardown) ---")
 
-def start_server():
+def start_server(port=PORT):
     # AF_INET = IPv4 (Layer 3), SOCK_STREAM = TCP (Layer 4)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
-        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        server.bind((HOST, PORT))
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            server.bind((HOST, port))
+        except OSError as e:
+            if e.errno == errno.EADDRINUSE:
+                raise SystemExit(
+                    f"Error: TCP port {port} is already in use. "
+                    "Stop the other listener or choose another port with --port."
+                ) from e
+            raise
         server.listen()
-        print(f"=== OSI Demo Listener Active on {HOST}:{PORT} ===")
+        print(f"=== OSI Demo Listener Active on {HOST}:{port} ===")
         print("Waiting for student connections...\n")
 
         while True:
             conn, addr = server.accept()
-            thread = threading.Thread(target=handle_client, args=(conn, addr))
+            thread = threading.Thread(target=handle_client, args=(conn, addr, port))
             thread.start()
 
 if __name__ == "__main__":
-    start_server()
+    parser = argparse.ArgumentParser(description="Run the OSI demo TCP listener.")
+    parser.add_argument("--port", type=int, default=PORT, help="TCP port to listen on (default: %(default)s)")
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+    start_server(args.port)
