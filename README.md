@@ -21,8 +21,8 @@ Together, you will connect the conversation to the layers of the OSI model.
 - A terminal and a text editor. Git is optional.
 - A repository URL, provided by the lecturer, and permission to download and
   run the files on the school computer.
-- The server's public IPv4 address or IPv4-resolving hostname and port, provided
-  by the lecturer. The default port is **9000**.
+- The server hostname, **css41502.cs-unigib.org**, and the port provided by
+  the lecturer. The default port is **9000**.
 
 On Windows, open PowerShell and check Python with:
 
@@ -70,13 +70,14 @@ available, use the ZIP method below or ask school IT.
 1. In PowerShell in the folder containing the files, run:
 
    ```powershell
-   py osi_sender.py --host YOUR_SERVER_PUBLIC_IP --port 9001
+   py osi_sender.py --port 9001
    ```
 
-   Replace `YOUR_SERVER_PUBLIC_IP` and `9001` with the server address and port
-   provided by your lecturer. If you used `python --version` above, run
-   `python` instead of `py`. The port defaults to 9000 if `--port` is omitted.
-   Alternatively, you can set `SERVER_IP` and `SERVER_PORT` in the file.
+   The sender connects to `css41502.cs-unigib.org` by default. Replace `9001`
+   with the port provided by your lecturer; the port defaults to 9000 if
+   `--port` is omitted. If you used `python --version` above, run `python`
+   instead of `py`. To connect to a different server, use
+   `--host OTHER_HOSTNAME`.
 2. Enter a name or classroom alias and a short message when prompted. Avoid
    sensitive information: the message is sent without encryption.
 3. Observe the formatted application data, UTF-8 bytes, connection messages and
@@ -111,9 +112,9 @@ time.
 5. `0.0.0.0` means the listener is bound to all local IPv4 interfaces; it is
    not the address students should enter. AWS maps the public IPv4 address to
    the instance's private address, so do not bind the listener to the public
-   address. Give students the instance's public IPv4 address or public DNS name
-   and the chosen port. Leave the listener running while students connect;
-   press **Ctrl+C** to stop it.
+   address. Ensure `css41502.cs-unigib.org` resolves to the instance's public
+   IPv4 address and give students the chosen port. Leave the listener running
+   while students connect; press **Ctrl+C** to stop it.
 6. Share the listener output with the class, subject to school privacy policy.
    It displays the client address, source port, received bytes and message.
    Cloud NAT or proxies may affect the address shown.

@@ -1,8 +1,7 @@
 import argparse
 import socket
 
-# Replace with your Linux VM's public IP or domain name
-SERVER_IP = "YOUR_SERVER_PUBLIC_IP"
+SERVER_IP = "css41502.cs-unigib.org"
 SERVER_PORT = 9000
 
 def send_message(server_ip=SERVER_IP, server_port=SERVER_PORT):
