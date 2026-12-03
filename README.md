@@ -1,4 +1,4 @@
-<div align="center">
+inter app that show <div align="center">
   <img src="logo.png" alt="University of Gibraltar logo" width="200">
 
   # OSI Model: TCP in Action
@@ -85,6 +85,31 @@ available, use the ZIP method below or ask school IT.
 
 Run the sender again to send another message. It opens a new connection each
 time.
+
+## Students: visualize a Wireshark Ethernet frame
+
+Python must include Tkinter (on Windows it is normally included). In PowerShell
+in the exercise folder, run:
+
+```powershell
+py ethernet_viewer.py
+```
+
+In Wireshark, select a packet captured on an Ethernet interface. In the packet
+details pane, expand the **Ethernet** section and any **802.1Q Virtual LAN**
+sections, then right-click and choose **Copy > All Visible Items**. Paste the
+copied text into the viewer and select **Show frame**. Scroll horizontally to
+see all the fields; **Clear** starts again. The boxes are not drawn to scale.
+
+The viewer reads the values Wireshark displays; it does not capture packets or
+decode packet bytes. It shows Ethernet II type or IEEE 802.3 length, VLAN tags
+when displayed, and any visible padding or frame check sequence (FCS).
+Preamble and start-frame delimiter are normally not captured, and padding and
+FCS may not be included in the capture or the copied details. A field marked
+as not shown should not be assumed absent from the frame on the wire. Other
+link types, such as Wi-Fi or Linux cooked capture, cannot be displayed as
+Ethernet frames by this viewer. Avoid sharing captures containing sensitive
+information.
 
 ## Lecturer: run the cloud listener
 
